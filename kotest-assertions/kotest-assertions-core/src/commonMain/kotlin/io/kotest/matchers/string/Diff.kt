@@ -20,8 +20,9 @@ sealed class Diff {
             if (!value.containsKey(k)) {
               missingKeys.add(k)
             } else if (value[k] != v) {
-              differentValues.add(MapValues(k, create(value[k], v, ignoreExtraMapKeys = ignoreExtraMapKeys))
-              )
+              val valueDiff = create(value[k], v, ignoreExtraMapKeys = ignoreExtraMapKeys)
+              // nested maps that only have extra keys are unequal, but have no differences to report
+              if (!valueDiff.isEmpty()) differentValues.add(MapValues(k, valueDiff))
             }
           }
           if (!ignoreExtraMapKeys) {

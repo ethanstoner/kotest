@@ -423,6 +423,38 @@ expected:kotlin.Double<1.5> but was:java.math.BigDecimal<1.5>"""
           |
             """.trimMargin()
          }
+         "ignore extra keys in nested maps" {
+            val map = mapOf("a" to mapOf("b" to mapOf("c" to 1, "d" to 2), "e" to 3), "f" to 4)
+            map.shouldContainAll(mapOf("a" to mapOf("e" to 3)))
+            map.shouldContainAll(mapOf("a" to mapOf("b" to mapOf("c" to 1))))
+            shouldThrow<AssertionError> {
+               map.shouldNotContainAll(mapOf("a" to mapOf("e" to 3)))
+            }
+            shouldThrow<AssertionError> {
+               map.shouldContainExactly(mapOf("a" to mapOf("e" to 3), "f" to 4))
+            }
+         }
+         "not report nested maps that only have extra keys as different" {
+            val e = shouldThrow<AssertionError> {
+               mapOf("a" to mapOf("b" to 1, "c" to 2), "d" to 3) should
+                  containAll(mapOf("a" to mapOf("b" to 1), "d" to 4))
+            }
+            e.message shouldBe """
+          |
+          |Actual:
+          |  mapOf("a" to mapOf("b" to 1, "c" to 2), "d" to 3)
+          |should contain all of:
+          |  mapOf("a" to mapOf("b" to 1), "d" to 4)
+          |but differs by:
+          |  different values:
+          |    "d":
+          |      expected:
+          |        4
+          |      but was:
+          |        3
+          |
+            """.trimMargin()
+         }
          "test shouldNot assertion" {
             val e = shouldThrow<AssertionError> {
                mapOf("a" to 1, "b" to 2) shouldNot containAll(mapOf("a" to 1))
