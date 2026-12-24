@@ -15,6 +15,7 @@ import io.kotest.property.EdgeConfig
 import io.kotest.property.RandomSource
 import io.kotest.property.arbitrary.choose
 import io.kotest.property.arbitrary.constant
+import io.kotest.property.arbitrary.edgecases
 import io.kotest.property.arbitrary.single
 import io.kotest.property.arbitrary.withEdgecases
 import io.kotest.property.random
@@ -111,6 +112,15 @@ class ChooseTest : FunSpec({
 
    test("Arb.choose(arbs) should accept weights if at least one is non-zero") {
       shouldNotThrow<Exception> { Arb.choose(0 to Arb.constant('A'), 0 to Arb.constant('B'), 1 to Arb.constant('C')) }
+   }
+
+   test("Arb.choose(arbs) should not use edge cases from arbs with a weight of zero") {
+      val arb = Arb.choose(
+         0 to Arb.constant('A').withEdgecases('a'),
+         1 to Arb.constant('B').withEdgecases('b'),
+         2 to Arb.constant('C').withEdgecases('c'),
+      )
+      arb.edgecases() shouldBe setOf('b', 'c')
    }
 
    test("Arb.choose(arbs) should collate edge cases") {

@@ -68,7 +68,8 @@ fun <A> Arb.Companion.frequency(
 @JvmName("chooseArbs")
 fun <A> Arb.Companion.choose(a: Pair<Int, Arb<A>>, b: Pair<Int, Arb<A>>, vararg cs: Pair<Int, Arb<A>>): Arb<A> {
    val allPairs = listOf(a, b) + cs
-   val allArbs = allPairs.map { it.second }
+   // an arb with a weight of zero is never picked, so its edge cases must not be used either
+   val weightedArbs = allPairs.filter { it.first > 0 }.map { it.second }
    val weights = allPairs.map { it.first }
    val total = weights.sumOf { it.toLong() }
    require(weights.all { it >= 0 }) { "Negative weights not allowed" }
@@ -85,7 +86,7 @@ fun <A> Arb.Companion.choose(a: Pair<Int, Arb<A>>, b: Pair<Int, Arb<A>>, vararg 
    }
 
    return arbitrary(
-      edgecaseFn = { allArbs.edgecase(it) },
+      edgecaseFn = { weightedArbs.edgecase(it) },
       sampleFn = { rs ->
          val n = rs.random.nextWeight(total)
          val arb = pick(n, allPairs)
